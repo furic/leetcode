@@ -1,23 +1,29 @@
-function nthUglyNumber(...numbers: number[]): number {
+const nthUglyNumber = (...numbers: number[]): number => {
     const [n, a, b, c] = numbers.map(BigInt);  // lcms reach 10^18, too much for a Number
-    const gcd = (x: bigint, y: bigint): bigint => (y ? gcd(y, x % y) : x);
-    const lcm = (x: bigint, y: bigint) => x / gcd(x, y) * y;
-    const ab = lcm(a, b), ac = lcm(a, c), bc = lcm(b, c), abc = lcm(ab, c);
-    const count = (x: bigint) => x / a + x / b + x / c - x / ab - x / bc - x / ac + x / abc;  // ugly numbers up to x
-    const min = (...values: bigint[]) => values.reduce((x, y) => (x < y ? x : y));
-    const max = (...values: bigint[]) => values.reduce((x, y) => (x > y ? x : y));
+    const gcd = (p: bigint, q: bigint): bigint => (q ? gcd(q, p % q) : p);
+    const lcm = (p: bigint, q: bigint): bigint => p / gcd(p, q) * q;
+    const lcmAB = lcm(a, b), lcmAC = lcm(a, c), lcmBC = lcm(b, c), lcmABC = lcm(lcmAB, c);
 
-    let x = n * abc / count(abc);  // every abc numbers hold count(abc) ugly ones, evenly enough
-    x = max(x / a * a, x / b * b, x / c * c);  // the last ugly number up to x
-    let have = count(x);
-    while (have < n) {  // too few: step to the next ugly number
-        x = min(x - x % a + a, x - x % b + b, x - x % c + c);
-        have++;
+    // Ugly numbers up to limit, by inclusion-exclusion
+    const countUpTo = (limit: bigint): bigint =>
+        limit / a + limit / b + limit / c - limit / lcmAB - limit / lcmBC - limit / lcmAC + limit / lcmABC;
+
+    const min3 = (x: bigint, y: bigint, z: bigint): bigint => (x < y ? (x < z ? x : z) : (y < z ? y : z));
+    const max3 = (x: bigint, y: bigint, z: bigint): bigint => (x > y ? (x > z ? x : z) : (y > z ? y : z));
+
+    let candidate = n * lcmABC / countUpTo(lcmABC);  // every lcmABC numbers hold countUpTo(lcmABC) ugly ones, evenly enough
+    candidate = max3(candidate / a * a, candidate / b * b, candidate / c * c);  // the last ugly number up to candidate
+    let uglyCount = countUpTo(candidate);
+
+    while (uglyCount < n) {  // too few: step to the next ugly number
+        candidate = min3(candidate - candidate % a + a, candidate - candidate % b + b, candidate - candidate % c + c);
+        uglyCount++;
     }
-    while (have > n) {  // too many: step back to the previous one
-        x--;
-        x = max(x / a * a, x / b * b, x / c * c);
-        have--;
+    while (uglyCount > n) {  // too many: step back to the previous one
+        candidate--;
+        candidate = max3(candidate / a * a, candidate / b * b, candidate / c * c);
+        uglyCount--;
     }
-    return Number(x);
+
+    return Number(candidate);
 };

@@ -1,13 +1,18 @@
-function appealSum(s: string): number {
-    const last = new Map<string, number>();
-    let ans = 0;
+const appealSum = (s: string): number => {
+    const lastIndexByLetter = new Int32Array(26).fill(-1);
 
-    for (const [i, c] of [...s].entries()) {
-        const starts = i - (last.get(c) ?? -1);
-        const ends = s.length - i;
-        ans += starts * ends;
-        last.set(c, i);
+    let totalAppeal = 0;
+    let appealEndingHere = 0;  // total appeal of all substrings ending at the current index
+
+    for (let index = 0; index < s.length; index++) {
+        const letter = s.charCodeAt(index) - 97;  // 'a' is char code 97
+
+        // This char is new only to substrings that start after its previous occurrence
+        appealEndingHere += index - lastIndexByLetter[letter];
+        totalAppeal += appealEndingHere;
+
+        lastIndexByLetter[letter] = index;
     }
 
-    return ans;
-}
+    return totalAppeal;
+};

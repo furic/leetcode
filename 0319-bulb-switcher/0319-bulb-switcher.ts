@@ -1,3 +1,1 @@
-function bulbSwitch(n: number): number {
-    return Math.floor(Math.sqrt(n));
-};
+const bulbSwitch = (n: number): number => Math.floor(Math.sqrt(n));  // only perfect-square bulbs stay on

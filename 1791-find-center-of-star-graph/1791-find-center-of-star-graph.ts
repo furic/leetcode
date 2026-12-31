@@ -1,0 +1,1 @@
+const findCenter = ([[a, b], [c, d]]) => (a === c || a === d) ? a : b;
